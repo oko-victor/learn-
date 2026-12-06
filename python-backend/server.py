@@ -17,8 +17,15 @@ DEFAULT_ORIGINS = {"http://127.0.0.1:5500", "http://localhost:5500"}
 def allowed_origins() -> set[str]:
     configured = os.environ.get("CORS_ORIGINS")
     if configured is None:
+        if os.environ.get("RENDER") == "true":
+            raise RuntimeError("CORS_ORIGINS must be set for Render deployments")
         return DEFAULT_ORIGINS
-    return {origin.strip() for origin in configured.split(",") if origin.strip()}
+    origins = {origin.strip() for origin in configured.split(",") if origin.strip()}
+    if "*" in origins:
+        raise RuntimeError("CORS_ORIGINS must list explicit origins; '*' is not allowed")
+    if os.environ.get("RENDER") == "true" and not origins:
+        raise RuntimeError("CORS_ORIGINS must contain at least one explicit origin")
+    return origins
 
 
 def parse_calculation(data: Any) -> float:
@@ -133,8 +140,9 @@ class CalculatorServer(ThreadingHTTPServer):
 
 
 def main() -> None:
-    host = os.environ.get("HOST", "127.0.0.1")
+    host = os.environ.get("HOST", "0.0.0.0")
     port = int(os.environ.get("PORT", "8000"))
+    allowed_origins()  # Validate production CORS configuration before serving.
     logging.basicConfig(level=os.environ.get("LOG_LEVEL", "INFO").upper())
     server = CalculatorServer((host, port), CalculatorHandler)
     logging.info("Python calculator API listening on http://%s:%s", host, port)

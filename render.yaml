@@ -1,0 +1,24 @@
+services:
+  - type: web
+    name: arithmetica-python
+    runtime: python
+    rootDir: python-backend
+    buildCommand: python -m compileall -q .
+    startCommand: python server.py
+    healthCheckPath: /api/health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: CORS_ORIGINS
+        sync: false
+
+  - type: web
+    name: arithmetica-go
+    runtime: go
+    rootDir: go-backend
+    buildCommand: go build -o calculator .
+    startCommand: ./calculator
+    healthCheckPath: /api/health
+    envVars:
+      - key: CORS_ORIGINS
+        sync: false

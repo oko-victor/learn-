@@ -1,0 +1,5 @@
+{
+  "buildCommand": "node frontend/build-config.js",
+  "outputDirectory": "frontend",
+  "framework": null
+}

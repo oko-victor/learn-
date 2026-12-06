@@ -30,6 +30,14 @@ type api struct {
 
 func originsFromEnvironment() map[string]struct{} {
 	configured, exists := os.LookupEnv("CORS_ORIGINS")
+	if os.Getenv("RENDER") == "true" && (!exists || strings.TrimSpace(configured) == "") {
+		log.Fatal("CORS_ORIGINS must be set for Render deployments")
+	}
+	for _, origin := range strings.Split(configured, ",") {
+		if strings.TrimSpace(origin) == "*" {
+			log.Fatal("CORS_ORIGINS must list explicit origins; '*' is not allowed")
+		}
+	}
 	if !exists {
 		configured = "http://127.0.0.1:5500,http://localhost:5500"
 	}
@@ -38,6 +46,9 @@ func originsFromEnvironment() map[string]struct{} {
 		if origin = strings.TrimSpace(origin); origin != "" {
 			origins[origin] = struct{}{}
 		}
+	}
+	if os.Getenv("RENDER") == "true" && len(origins) == 0 {
+		log.Fatal("CORS_ORIGINS must contain at least one explicit origin")
 	}
 	return origins
 }
@@ -137,7 +148,7 @@ func newHandler() http.Handler {
 func main() {
 	host := os.Getenv("HOST")
 	if host == "" {
-		host = "127.0.0.1"
+		host = "0.0.0.0"
 	}
 	port := os.Getenv("PORT")
 	if port == "" {

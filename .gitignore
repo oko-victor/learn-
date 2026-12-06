@@ -20,3 +20,4 @@ coverage.out
 
 # Browser/editor artifacts
 *.log
+/frontend/deployment-config.js

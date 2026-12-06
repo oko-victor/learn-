@@ -20,7 +20,7 @@ A responsive calculator web app with interchangeable Python and Go calculation A
 
 ## Architecture
 
-The browser builds a small JSON request and sends it to the selected local API. Python listens on port `8000`; Go listens on port `8001`. Both implement `POST /api/calculate` and `GET /api/health`. The user interface does not evaluate expression strings and does not calculate results locally. History and the selected color theme stay in the current browser's `localStorage`.
+The browser sends a small JSON request to the selected Python or Go API. Locally, Python listens on port `8000` and Go on port `8001`; Render supplies each deployed service's `PORT`. Both implement `POST /api/calculate` and `GET /api/health`. The user interface does not evaluate expression strings or calculate results locally. History and the selected color theme stay in the current browser's `localStorage`.
 
 ```text
 Browser (frontend, port 5500)
@@ -64,22 +64,49 @@ Open <http://127.0.0.1:5500>. Select Python or Go in the engine menu. Stop each 
 
 ### Configuration
 
-The backend bind address and port can be set with `HOST` and `PORT` environment variables. Defaults are `127.0.0.1:8000` for Python and `127.0.0.1:8001` for Go. For example:
+The backends read `HOST` and `PORT`; ports default to `8000` (Python) and `8001` (Go), and the bind address defaults to `0.0.0.0` so Render can route traffic. Both backends allow the local frontend origins by default. Set `CORS_ORIGINS` to a comma-separated list of exact origins. In Render, it must be configured and must not contain `*`.
 
 ```sh
 PORT=8100 python3 python-backend/server.py
 ```
 
-The frontend defaults are in `frontend/app.js`. To point it to different API hosts, define `window.CALCULATOR_API_URLS` in a small configuration script loaded before `app.js`:
+The Vercel build generates `frontend/deployment-config.js` from `CALCULATOR_PYTHON_API_URL` and `CALCULATOR_GO_API_URL`. The generated file is ignored by Git. When running locally without a build, `frontend/app.js` uses localhost defaults.
 
-```js
-window.CALCULATOR_API_URLS = {
-  python: 'http://127.0.0.1:8000',
-  go: 'http://127.0.0.1:8001',
-};
-```
+## Deployment
 
-For browser requests, each backend permits `http://127.0.0.1:5500` and `http://localhost:5500` by default. Set `CORS_ORIGINS` to a comma-separated allowlist to change this (for example, `CORS_ORIGINS=https://calculator.example.com`). Do not use `*` for a public deployment. Both servers bind to loopback by default; this is a local showcase project, not a hardened public internet service. Use TLS, authentication, deployment-specific host controls, and an appropriate rate limit before exposing an API publicly.
+### Render
+
+Create a Blueprint from this repository and Render will configure two web services from `render.yaml`. Each service uses `/api/health` for its health check and receives its listening port through `PORT`.
+
+Choose the Vercel project name first so you know its expected production hostname. During the initial Blueprint creation, Render prompts for `CORS_ORIGINS` because the field uses `sync: false`; enter the expected Vercel origin on **both** services:
+
+| Key | Value |
+| --- | --- |
+| `CORS_ORIGINS` | `https://<your-vercel-project>.vercel.app` plus any custom frontend origins, comma-separated |
+
+For example: `https://arithmetica.vercel.app,https://calculator.example.com`. Use only exact browser origins (scheme and hostname, no path or trailing slash). Render also sets `RENDER=true`; each backend refuses to start if the allowlist is absent, empty, or contains `*`. If Vercel assigns a different hostname or you add a custom domain, update `CORS_ORIGINS` on both services and redeploy them. The frontend has separate API URL variables, so the two Render service URLs stay independent.
+
+The Render service names in the blueprint are `arithmetica-python` and `arithmetica-go`; the actual `onrender.com` hostnames are assigned by Render and should be copied from each service's dashboard.
+
+### Vercel
+
+Import the repository as a Vercel project after creating the Render services. Set **Root Directory** to the repository root (leave it as `.`), with these build settings (also declared in `vercel.json`):
+
+| Setting | Value |
+| --- | --- |
+| Framework Preset | Other |
+| Build Command | `node frontend/build-config.js` |
+| Output Directory | `frontend` |
+| Install Command | leave default / no dependencies |
+
+Add both variables for **Production**, **Preview**, and **Development** environments as needed. Values must be HTTPS origins without paths:
+
+| Key | Value |
+| --- | --- |
+| `CALCULATOR_PYTHON_API_URL` | `https://<your-python-service>.onrender.com` |
+| `CALCULATOR_GO_API_URL` | `https://<your-go-service>.onrender.com` |
+
+If the actual Vercel hostname differs from the one you entered during Blueprint creation, update `CORS_ORIGINS` on both Render services. If you use a Vercel preview URL or custom domain, add each exact origin to both allowlists. Redeploy the Vercel project after changing its API URL variables so the static config is regenerated.
 
 ## API
 

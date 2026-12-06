@@ -149,7 +149,7 @@
       const message = error.name === 'AbortError'
         ? 'The request timed out. Check that the backend is running.'
         : error instanceof TypeError
-          ? `${backend} backend is unavailable. Check that it is running.`
+          ? `${backend === 'python' ? 'Python' : 'Go'} backend is unavailable at ${API[backend]}. Check the API URL, CORS allowlist, and service status.`
           : error.message;
       setNotice(message);
     } finally {
