@@ -1,0 +1,22 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Local environment and editor files
+.env
+.env.*
+!.env.example
+.DS_Store
+.idea/
+.vscode/
+
+# Go binaries and coverage output
+/calculator
+/calculator.exe
+*.test
+coverage.out
+
+# Browser/editor artifacts
+*.log

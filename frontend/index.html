@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#0b1020">
+    <meta name="description" content="A precise calculator powered by your choice of Python or Go.">
+    <title>Arithmetica — Precision, your way</title>
+    <link rel="stylesheet" href="styles.css">
+    <script src="app.js" defer></script>
+  </head>
+  <body>
+    <main class="shell">
+      <header class="topbar">
+        <a class="brand" href="./" aria-label="Arithmetica home">
+          <span class="brand-mark" aria-hidden="true">∑</span>
+          <span>arithmetica</span>
+        </a>
+        <div class="toolbar">
+          <label class="engine-picker" for="backend">
+            <span>Engine</span>
+            <select id="backend" aria-label="Calculation engine">
+              <option value="python">Python</option>
+              <option value="go">Go</option>
+            </select>
+            <span class="status-dot" id="status-dot" role="img" aria-label="Checking engine"></span>
+          </label>
+          <button class="theme-toggle" id="theme-toggle" type="button" aria-label="Switch to light theme" title="Switch theme">
+            <span aria-hidden="true" class="theme-icon">☼</span>
+          </button>
+        </div>
+      </header>
+
+      <section class="workspace" aria-label="Calculator workspace">
+        <section class="calculator panel" aria-label="Calculator">
+          <div class="section-label"><span>STANDARD</span><span class="ready-state"><i></i> READY</span></div>
+          <div class="screen" aria-live="polite" aria-atomic="true">
+            <div class="expression" id="expression">&nbsp;</div>
+            <output class="display" id="display" aria-label="Current value">0</output>
+            <div class="notice" id="notice" role="status"></div>
+          </div>
+          <div class="keypad" id="keypad" aria-label="Calculator keys">
+            <button class="key utility" data-action="clear" type="button">AC</button>
+            <button class="key utility" data-action="delete" type="button" aria-label="Delete last digit">⌫</button>
+            <button class="key operation" data-op="modulus" type="button" aria-label="Modulus">%</button>
+            <button class="key operation" data-op="divide" type="button" aria-label="Divide">÷</button>
+
+            <button class="key" data-digit="7" type="button">7</button>
+            <button class="key" data-digit="8" type="button">8</button>
+            <button class="key" data-digit="9" type="button">9</button>
+            <button class="key operation" data-op="multiply" type="button" aria-label="Multiply">×</button>
+
+            <button class="key" data-digit="4" type="button">4</button>
+            <button class="key" data-digit="5" type="button">5</button>
+            <button class="key" data-digit="6" type="button">6</button>
+            <button class="key operation" data-op="subtract" type="button" aria-label="Subtract">−</button>
+
+            <button class="key" data-digit="1" type="button">1</button>
+            <button class="key" data-digit="2" type="button">2</button>
+            <button class="key" data-digit="3" type="button">3</button>
+            <button class="key operation" data-op="add" type="button" aria-label="Add">+</button>
+
+            <button class="key operation power" data-op="power" type="button" aria-label="Exponentiation">xʸ</button>
+            <button class="key utility sign" data-action="sign" type="button" aria-label="Change sign">±</button>
+            <button class="key" data-digit="0" type="button">0</button>
+            <button class="key" data-digit="." type="button" aria-label="Decimal point">.</button>
+            <button class="key equals" data-action="calculate" type="button" aria-label="Calculate">=</button>
+          </div>
+          <p class="keyboard-hint">Keyboard: numbers · <kbd>Enter</kbd> calculate · <kbd>Esc</kbd> clear · <kbd>Backspace</kbd> delete</p>
+        </section>
+
+        <aside class="history panel" aria-labelledby="history-title">
+          <div class="history-heading">
+            <div><div class="section-label">YOUR SESSION</div><h1 id="history-title">History</h1></div>
+            <button class="text-button" id="clear-history" type="button">Clear all</button>
+          </div>
+          <div class="history-list" id="history-list" aria-live="polite"></div>
+          <div class="history-footer"><span class="history-count" id="history-count">0 calculations</span><span class="local-tag">ON THIS DEVICE</span></div>
+        </aside>
+      </section>
+
+      <footer><span>Arithmetica</span><span>Two engines. One clear answer.</span></footer>
+    </main>
+  </body>
+</html>
